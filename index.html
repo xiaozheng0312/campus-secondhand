@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园二手交易平台</title>
+    <style>
+        /* 基础样式保留 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background-color: #f9fafc;
+            color: #333;
+        }
+        .top-nav {
+            padding: 10px 20px;
+            background-color: #fff;
+            border-bottom: 1px solid #eee;
+            font-size: 12px;
+            color: #888;
+            display: flex;
+            justify-content: space-between;
+        }
+        .top-nav-left span, .top-nav-right span {
+            margin-right: 15px;
+        }
+        .main-nav {
+            padding: 20px 40px;
+            background-color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .heart-icon {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background-color: #ff6b8b;
+            margin-right: 6px;
+            position: relative;
+            transform: rotate(45deg);
+            top: 1px;
+        }
+        .heart-icon::before, .heart-icon::after {
+            content: "";
+            width: 12px;
+            height: 12px;
+            background-color: #ff6b8b;
+            border-radius: 50%;
+            position: absolute;
+        }
+        .heart-icon::before {
+            top: -6px;
+            left: 0;
+        }
+        .heart-icon::after {
+            top: 0;
+            left: -6px;
+        }
+        .nav-links a:hover .heart-icon {
+            background-color: #ff477e;
+        }
+        .nav-links a:hover .heart-icon::before, 
+        .nav-links a:hover .heart-icon::after {
+            background-color: #ff477e;
+            transition: background-color 0.2s;
+        }
+        .logo {
+            font-size: 22px;
+            font-weight: 600;
+            color: #333;
+            display: flex;
+            align-items: center;
+            letter-spacing: 0.5px;
+        }
+        .logo::before {
+            content: "♻";
+            color: #008000;
+            font-size: 18px;
+            margin-right: 8px;
+            transform: scale(0.9);
+        }
+        .logo span {
+            background: linear-gradient(90deg, #008000, #008000);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            font-size: 14px;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #888;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            color: #333;
+            font-weight: 500;
+        }
+        .nav-actions {
+            display: flex;
+            gap: 15px;
+        }
+        .btn {
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .btn-outline {
+            border: 1px solid #ddd;
+            background: #fff;
+            color: #888;
+        }
+        .btn-solid {
+            border: none;
+            background: #6c63ff;
+            color: #fff;
+        }
+        .search-section {
+            padding: 40px 20px;
+            text-align: center;
+            background-color: #fff;
+        }
+        .section-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .section-subtitle {
+            font-size: 16px;
+            color: #888;
+            margin-bottom: 20px;
+        }
+        .search-box {
+            display: flex;
+            justify-content: center;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .search-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-right: none;
+            border-radius: 4px 0 0 4px;
+            font-size: 14px;
+        }
+        .search-btn {
+            padding: 12px 20px;
+            border: none;
+            background: #333;
+            color: #fff;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+        }
+        .category-nav {
+            padding: 20px 40px;
+            background-color: #fff;
+            border-bottom: 1px solid #eee;
+        }
+        .category-links {
+            display: flex;
+            gap: 25px;
+            font-size: 14px;
+        }
+        .category-links a {
+            text-decoration: none;
+            color: #888;
+            transition: color 0.2s;
+            position: relative;
+        }
+        .category-weight {
+            position: absolute;
+            top: -8px;
+            right: -12px;
+            font-size: 10px;
+            background: #ff6b8b;
+            color: #fff;
+            padding: 1px 4px;
+            border-radius: 4px;
+        }
+        .category-links a.category-active {
+            color: #6c63ff;
+            font-weight: 600;
+        }
+        .products-section {
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .section-header h2 {
+            font-size: 20px;
+        }
+        .hot-category-title {
+            color: #6c63ff;
+            font-weight: 600;
+        }
+        .view-all {
+            color: #6c63ff;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 30px;
+        }
+        .product-card {
+            background-color: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+        .product-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .product-info {
+            padding: 16px;
+        }
+        .product-title {
+            font-size: 14px;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .product-price {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+
+        /* 1. 新增：加载提示动画样式 */
+        .loading-container {
+            display: none; /* 默认隐藏 */
+            justify-content: center;
+            align-items: center;
+            padding: 60px 0;
+            text-align: center;
+        }
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #6c63ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .loading-text {
+            color: #888;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            .category-links {
+                overflow-x: auto;
+                padding-bottom: 10px;
+            }
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="top-nav">
+        <div class="top-nav-left">
+            <span>About me</span>
+            <span>Advanced</span>
+        </div>
+        <div class="top-nav-right">
+            <span>History</span>
+            <span>Communication</span>
+            <span>Review</span>
+            <span>Order management</span>
+        </div>
+    </div>
+
+    <!-- 主导航栏 -->
+    <div class="main-nav">
+        <div class="logo"><span>CampusGo</span></div>
+        <div class="nav-links">
+            <a href="#" class="active">Home</a>
+            <a href="#"><i class="heart-icon"></i>Saved</a>
+            <a href="#">Freshman</a>
+            <a href="#">Sophomore</a>
+            <a href="#">Junior</a>
+            <a href="#">Senior</a>
+            <a href="#">General</a>
+        </div>
+        <div class="nav-actions">
+            <button class="btn btn-outline">Log in</button>
+            <button class="btn btn-solid">Sign up</button>
+        </div>
+    </div>
+
+    <!-- 搜索区域 -->
+    <div class="search-section">
+        <h1 class="section-title">Second-Hand</h1>
+        <p class="section-subtitle">Exchange Anything</p>
+        <div class="search-box">
+            <input type="text" class="search-input" id="searchInput" placeholder="Search for anything">
+            <button class="search-btn" id="searchBtn">🔍</button>
+        </div>
+    </div>
+
+    <!-- 分类导航 -->
+    <div class="category-nav">
+        <div class="category-links">
+            <a href="#" id="hotCategory" class="category-active">HOT</a>
+            <a href="#" data-category="BOOK">BOOK<span class="category-weight"></span></a>
+            <a href="#" data-category="SPORT">SPORT<span class="category-weight"></span></a>
+            <a href="#" data-category="ELECTRONICS">ELECTRONICS<span class="category-weight"></span></a>
+            <a href="#" data-category="LEARNING TOOL">LEARNING TOOL<span class="category-weight"></span></a>
+            <a href="#" data-category="TRANSPORT">TRANSPORT<span class="category-weight"></span></a>
+        </div>
+    </div>
+
+    <!-- 商品展示区域（新增加载容器） -->
+    <div class="products-section" id="productDisplayArea">
+        <div class="section-header">
+            <h2 id="displayTitle">热门推荐：<span class="hot-category-title" id="topCategory">ALL</span></h2>
+            <a href="#" class="view-all">查看全部</a>
+        </div>
+        
+        <!-- 加载提示容器 -->
+        <div class="loading-container" id="loadingContainer">
+            <div>
+                <div class="loading-spinner"></div>
+                <div class="loading-text">正在加载商品...</div>
+            </div>
+        </div>
+        
+        <!-- 商品网格 -->
+        <div class="products-grid" id="productsGrid">
+            <!-- 商品卡片动态生成 -->
+        </div>
+    </div>
+
+    <script>
+        // 1. 商品数据
+        const products = [
+            { id: 1, title: "WALDEM Textbook", price: "$39.00", image: "https://picsum.photos/seed/book1/220/200", category: "BOOK", tags: ["book", "textbook", "reading"] },
+            { id: 2, title: "Basketball(LI-NING)", price: "$126", image: "https://picsum.photos/seed/sport1/220/200", category: "SPORT", tags: ["sport", "basketball", "li-ning"] },
+            { id: 3, title: "iPad Pro 2025", price: "$4999.99", image: "https://picsum.photos/seed/elect1/220/200", category: "ELECTRONICS", tags: ["electronics", "tablet", "ipad"] },
+            { id: 4, title: "iPhone 14 Pro Max", price: "$3150", image: "https://picsum.photos/seed/elect2/220/200", category: "ELECTRONICS", tags: ["electronics", "phone", "iphone"] },
+            { id: 5, title: "THE LITTLE PRINCE", price: "$19.50", image: "https://picsum.photos/seed/book2/220/200", category: "BOOK", tags: ["book", "novel", "classic"] },
+            { id: 6, title: "Electromobile-green", price: "$3990", image: "https://picsum.photos/seed/trans1/220/200", category: "TRANSPORT", tags: ["transport", "electric", "vehicle"] },
+            { id: 7, title: "CET-4/6 Headphone", price: "$56", image: "https://picsum.photos/seed/tool1/220/200", category: "LEARNING TOOL", tags: ["learning tool", "headphone"] },
+            { id: 8, title: "Advanced Bike", price: "$145", image: "https://picsum.photos/seed/trans2/220/200", category: "TRANSPORT", tags: ["transport", "bike", "cycling"] },
+            { id: 9, title: "Badminton Racket", price: "$88", image: "https://picsum.photos/seed/sport2/220/200", category: "SPORT", tags: ["sport", "badminton", "racket"] },
+            { id: 10, title: "Math Workbook", price: "$25", image: "https://picsum.photos/seed/book3/220/200", category: "BOOK", tags: ["book", "math", "workbook"] },
+            { id: 11, title: "Wireless Mouse", price: "$45", image: "https://picsum.photos/seed/tool2/220/200", category: "LEARNING TOOL", tags: ["learning tool", "mouse", "wireless"] },
+            { id: 12, title: "AirPods Pro", price: "$299", image: "https://picsum.photos/seed/elect3/220/200", category: "ELECTRONICS", tags: ["electronics", "earphones", "airpods"] }
+        ];
+
+        // 2. 本地存储 & 权重计算
+        function initCategoryStats() {
+            const defaultStats = {
+                "BOOK": { click: 0, search: 0, weight: 0 },
+                "SPORT": { click: 0, search: 0, weight: 0 },
+                "ELECTRONICS": { click: 0, search: 0, weight: 0 },
+                "LEARNING TOOL": { click: 0, search: 0, weight: 0 },
+                "TRANSPORT": { click: 0, search: 0, weight: 0 }
+            };
+            if (!localStorage.getItem('categoryStats')) {
+                localStorage.setItem('categoryStats', JSON.stringify(defaultStats));
+            }
+            return JSON.parse(localStorage.getItem('categoryStats'));
+        }
+
+        function updateCategoryClick(category) {
+            const stats = initCategoryStats();
+            if (stats[category]) {
+                stats[category].click += 1;
+                calculateWeight(stats);
+                localStorage.setItem('categoryStats', JSON.stringify(stats));
+                updateCategoryWeightTags();
+            }
+        }
+
+        function updateCategorySearch(query) {
+            const stats = initCategoryStats();
+            const lowerQuery = query.toLowerCase().trim();
+            if (!lowerQuery) return;
+
+            const categoryMap = {
+                "book": "BOOK", "textbook": "BOOK", "novel": "BOOK",
+                "sport": "SPORT", "basketball": "SPORT", "badminton": "SPORT",
+                "electronics": "ELECTRONICS", "phone": "ELECTRONICS", "ipad": "ELECTRONICS",
+                "tool": "LEARNING TOOL", "headphone": "LEARNING TOOL", "mouse": "LEARNING TOOL",
+                "transport": "TRANSPORT", "bike": "TRANSPORT", "electric": "TRANSPORT"
+            };
+
+            Object.keys(categoryMap).forEach(key => {
+                if (lowerQuery.includes(key)) {
+                    const category = categoryMap[key];
+                    stats[category].search += 1;
+                }
+            });
+
+            calculateWeight(stats);
+            localStorage.setItem('categoryStats', JSON.stringify(stats));
+            updateCategoryWeightTags();
+        }
+
+        function calculateWeight(stats) {
+            Object.keys(stats).forEach(category => {
+                stats[category].weight = (stats[category].click * 0.6) + (stats[category].search * 0.4);
+            });
+        }
+
+        function updateCategoryWeightTags() {
+            const stats = initCategoryStats();
+            document.querySelectorAll('.category-links a[data-category]').forEach(link => {
+                const category = link.dataset.category;
+                const weight = stats[category].weight.toFixed(1);
+                link.querySelector('.category-weight').textContent = weight;
+            });
+        }
+
+        // 3. 核心新增1：获取权重前三的类别
+        function getTop3WeightCategories() {
+            const stats = initCategoryStats();
+            // 转换为数组并按权重降序排序
+            const sortedCategories = Object.entries(stats)
+                .map(([category, data]) => ({ category, weight: data.weight }))
+                .sort((a, b) => b.weight - a.weight)
+                .slice(0, 3); // 取前三
+            
+            // 若权重都为0，返回默认前三类别
+            if (sortedCategories.every(item => item.weight === 0)) {
+                return ["ELECTRONICS", "BOOK", "SPORT"];
+            }
+            return sortedCategories.map(item => item.category);
+        }
+
+        // 核心新增2：从指定类别中随机抽取n件商品
+        function getRandomProductsByCategory(category, count = 2) {
+            const categoryProducts = products.filter(p => p.category === category);
+            // 随机打乱并取指定数量
+            return categoryProducts.sort(() => 0.5 - Math.random()).slice(0, count);
+        }
+
+        // 核心新增3：显示/隐藏加载提示
+        function showLoading() {
+            document.getElementById('loadingContainer').style.display = 'flex';
+            document.getElementById('productsGrid').style.display = 'none';
+        }
+        function hideLoading() {
+            document.getElementById('loadingContainer').style.display = 'none';
+            document.getElementById('productsGrid').style.display = 'grid';
+        }
+
+        // 4. 商品渲染逻辑
+        function renderCategoryProducts(targetCategory) {
+            // 显示加载提示
+            showLoading();
+
+            // 模拟网络延迟（增强加载效果，可根据实际情况调整/删除）
+            setTimeout(() => {
+                // 更新类别选中样式
+                document.querySelectorAll('.category-links a').forEach(link => {
+                    link.classList.remove('category-active');
+                });
+                if (targetCategory === "HOT") {
+                    document.getElementById('hotCategory').classList.add('category-active');
+                } else {
+                    document.querySelector(`.category-links a[data-category="${targetCategory}"]`).classList.add('category-active');
+                }
+
+                // 筛选商品
+                let targetProducts = [];
+                if (targetCategory === "HOT") {
+                    // HOT页面：获取权重前三类别，每个类别随机取2件商品
+                    const top3Categories = getTop3WeightCategories();
+                    document.getElementById('displayTitle').innerHTML = 
+                        `热门推荐：<span class="hot-category-title">${top3Categories.join(' / ')}</span>`;
+                    
+                    top3Categories.forEach(cat => {
+                        targetProducts = [...targetProducts, ...getRandomProductsByCategory(cat, 2)];
+                    });
+                    // 再次随机打乱混合的商品列表
+                    targetProducts = targetProducts.sort(() => 0.5 - Math.random());
+                } else {
+                    // 普通类别：筛选对应商品
+                    document.getElementById('displayTitle').textContent = `${targetCategory} 类商品`;
+                    targetProducts = products.filter(product => product.category === targetCategory);
+                }
+
+                // 渲染商品列表
+                const productsGrid = document.getElementById('productsGrid');
+                productsGrid.innerHTML = '';
+                
+                if (targetProducts.length === 0) {
+                    productsGrid.innerHTML = '<div class="no-results">该类别暂无商品</div>';
+                    hideLoading(); // 隐藏加载
+                    return;
+                }
+
+                targetProducts.forEach(product => {
+                    const productCard = document.createElement('div');
+                    productCard.className = 'product-card';
+                    productCard.innerHTML = `
+                        <img src="${product.image}" alt="${product.title}" class="product-img">
+                        <div class="product-info">
+                            <div class="product-title">${product.title}</div>
+                            <div class="product-price">${product.price}</div>
+                        </div>
+                    `;
+                    // 点击商品更新对应类别点击数
+                    productCard.addEventListener('click', () => {
+                        updateCategoryClick(product.category);
+                        alert(`你点击了商品：${product.title}（所属类别：${product.category}）`);
+                        // 若当前是HOT页面，重新渲染
+                        if (document.getElementById('hotCategory').classList.contains('category-active')) {
+                            renderCategoryProducts("HOT");
+                        }
+                    });
+                    productsGrid.appendChild(productCard);
+                });
+
+                // 隐藏加载提示
+                hideLoading();
+            }, 600); // 加载动画显示600ms，模拟真实加载
+        }
+
+        // 搜索商品逻辑（带加载提示）
+        function searchProducts(query) {
+            showLoading(); // 显示加载
+            const lowerQuery = query.toLowerCase().trim();
+
+            setTimeout(() => {
+                if (!lowerQuery) {
+                    renderCategoryProducts("HOT");
+                    hideLoading();
+                    return;
+                }
+
+                // 更新搜索次数
+                updateCategorySearch(query);
+
+                // 筛选搜索结果
+                const matchedProducts = products.filter(product => {
+                    const matchesTitle = product.title.toLowerCase().includes(lowerQuery);
+                    const matchesTag = product.tags.some(tag => tag.includes(lowerQuery));
+                    return matchesTitle || matchesTag;
+                });
+
+                // 更新页面标题和选中样式
+                document.querySelectorAll('.category-links a').forEach(link => {
+                    link.classList.remove('category-active');
+                });
+                document.getElementById('displayTitle').textContent = `搜索结果：${query}`;
+
+                // 渲染搜索结果
+                const productsGrid = document.getElementById('productsGrid');
+                productsGrid.innerHTML = '';
+                if (matchedProducts.length === 0) {
+                    productsGrid.innerHTML = '<div class="no-results">没有找到相关商品</div>';
+                    hideLoading();
+                    return;
+                }
+
+                matchedProducts.forEach(product => {
+                    const productCard = document.createElement('div');
+                    productCard.className = 'product-card';
+                    productCard.innerHTML = `
+                        <img src="${product.image}" alt="${product.title}" class="product-img">
+                        <div class="product-info">
+                            <div class="product-title">${product.title}</div>
+                            <div class="product-price">${product.price}</div>
+                        </div>
+                    `;
+                    productCard.addEventListener('click', () => {
+                        updateCategoryClick(product.category);
+                        alert(`你点击了商品：${product.title}（所属类别：${product.category}）`);
+                    });
+                    productsGrid.appendChild(productCard);
+                });
+
+                hideLoading(); // 隐藏加载
+            }, 600);
+        }
+
+        // 5. 页面初始化 & 事件监听
+        window.onload = function() {
+            // 初始化统计数据和权重标签
+            initCategoryStats();
+            updateCategoryWeightTags();
+
+            // 初始化展示HOT商品
+            renderCategoryProducts("HOT");
+
+            // 监听类别点击事件
+            document.querySelectorAll('.category-links a[data-category]').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetCategory = link.dataset.category;
+                    renderCategoryProducts(targetCategory);
+                });
+            });
+
+            // 监听HOT类别点击
+            document.getElementById('hotCategory').addEventListener('click', (e) => {
+                e.preventDefault();
+                renderCategoryProducts("HOT");
+            });
+
+            // 监听搜索按钮点击
+            document.getElementById('searchBtn').addEventListener('click', () => {
+                searchProducts(document.getElementById('searchInput').value);
+            });
+
+            // 监听回车搜索
+            document.getElementById('searchInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    searchProducts(document.getElementById('searchInput').value);
+                }
+            });
+        };
+
+        // 可选：重置统计数据（测试用）
+        // function resetStats() {
+        //     localStorage.removeItem('categoryStats');
+        //     window.location.reload();
+        // }
+    </script>
+</body>
+</html>
